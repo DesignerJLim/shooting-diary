@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#090d16">
+    <title>10m 공기권총 훈련 일지 (모바일)</title>
+    <style>
+        :root {
+            --bg-page: #090d16;
+            --bg-card: #111827;
+            --bg-surface: #1f2937;
+            --bg-deep: #0b101b;
+            --border: #374151;
+            --border-subtle: #243042;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-dim: #6b7280;
+            --accent-rose: #be123c;
+            --accent-blue: #60a5fa;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+            line-height: 1.4;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            padding: 10px 10px 76px;
+        }
+
+        .app-wrap {
+            max-width: 540px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        select, button, input, textarea {
+            font-family: inherit;
+            color: var(--text-main);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--text-dim);
+        }
+
+        /* 상단 헤더 & 툴바 */
+        .top-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .top-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .top-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .top-sub {
+            margin: 2px 0 0;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .mode-select {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .btn {
+            border: 1px solid var(--border);
+            background: var(--bg-surface);
+            border-radius: 9px;
+            padding: 9px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .btn-blue {
+            background: rgba(37, 99, 235, 0.22);
+            border-color: rgba(96, 165, 250, 0.45);
+            color: #93c5fd;
+        }
+
+        .btn-primary {
+            background: var(--accent-rose);
+            border-color: #e11d48;
+            color: #ffffff;
+        }
+
+        /* 상단 실시간 요약 바 */
+        .summary-strip {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr 1fr 1fr;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .stat-cell {
+            padding: 9px 6px;
+            text-align: center;
+            border-right: 1px solid var(--border-subtle);
+        }
+
+        .stat-cell:last-child {
+            border-right: none;
+        }
+
+        .stat-cell.highlight {
+            background: rgba(190, 18, 60, 0.18);
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .stat-val {
+            font-size: 15px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .stat-val.emerald {
+            color: var(--accent-emerald);
+        }
+
+        /* 섹션 카드 */
+        .section-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .section-badge {
+            display: inline-block;
+            background: var(--accent-rose);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 5px;
+        }
+
+        .section-badge.gray {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: #e5e7eb;
+        }
+
+        .section-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* 날짜 / 요일 / 날씨 */
+        .date-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-deep);
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .date-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 8px 4px;
+            border-right: 1px solid var(--border-subtle);
+            font-size: 12px;
+        }
+
+        .date-box:last-child {
+            border-right: none;
+        }
+
+        .date-box input {
+            width: 34px;
+            background: transparent;
+            border: none;
+            text-align: right;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 0;
+        }
+
+        .date-box input.weather-in {
+            width: 46px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .date-box span {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        /* 메타 입력 표 */
+        .meta-box {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-deep);
+            overflow: hidden;
+        }
+
+        .meta-line {
+            display: grid;
+            grid-template-columns: 58px 1fr;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .meta-line:last-child {
+            border-bottom: none;
+        }
+
+        .meta-key {
+            background: var(--bg-surface);
+            color: #d1d5db;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 4px;
+            border-right: 1px solid var(--border-subtle);
+        }
+
+        .meta-val {
+            padding: 7px 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .meta-val input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            font-size: 13px;
+        }
+
+        /* 라운드 선택 탭 (모바일 한 손 조작) */
+        .round-tabs {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .round-tab {
+            background: var(--bg-deep);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 2px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .round-tab.active {
+            background: rgba(190, 18, 60, 0.25);
+            border-color: #f43f5e;
+        }
+
+        .round-tab .rt-name {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .round-tab.active .rt-name {
+            color: #fda4af;
+        }
+
+        .round-tab .rt-score {
+            display: block;
+            font-size: 13px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-top: 1px;
+        }
+
+        .view-toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 8px;
+        }
+
+        .toggle-pill {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #d1d5db;
+            cursor: pointer;
+        }
+
+        /* 라운드 카드 */
+        .rounds-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .round-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-deep);
+            overflow: hidden;
+        }
+
+        .round-card.hidden-round {
+            display: none;
+        }
+
+        .round-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #172033;
+            border-bottom: 1px solid var(--border);
+            padding: 8px 12px;
+        }
+
+        .round-card-title {
+            background: var(--accent-rose);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 4px;
+        }
+
+        .round-card-sum {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .round-card-sum strong {
+            color: var(--accent-blue);
+            font-size: 15px;
+            margin-left: 4px;
+        }
+
+        /* 모바일 최적 표적지 + 10발 버튼 영역 */
+        .round-card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+        }
+
+        .target-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #0d1320;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .target-svg {
+            width: 176px;
+            height: 176px;
+            display: block;
+            cursor: crosshair;
+            touch-action: manipulation;
+        }
+
+        .target-tip {
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* 5열 × 2행 큼직한 모바일 점수 셀 */
+        .shots-grid-mobile {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .shot-btn-cell {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 5px 2px;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            min-height: 46px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .shot-btn-cell.active-cell {
+            outline: 2px solid #f43f5e;
+            border-color: #f43f5e;
+        }
+
+        .shot-btn-cell .s-idx {
+            font-size: 10px;
+            color: var(--text-muted);
+            line-height: 1.1;
+        }
+
+        .shot-btn-cell .s-val {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .shot-btn-cell.val-10 {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(52, 211, 153, 0.5);
+        }
+        .shot-btn-cell.val-10 .s-val {
+            color: var(--accent-emerald);
+        }
+
+        .shot-btn-cell.val-high {
+            background: rgba(59, 130, 246, 0.16);
+            border-color: rgba(96, 165, 250, 0.45);
+        }
+        .shot-btn-cell.val-high .s-val {
+            color: var(--accent-blue);
+        }
+
+        .shot-btn-cell.val-mid {
+            background: rgba(245, 158, 11, 0.16);
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+        .shot-btn-cell.val-mid .s-val {
+            color: var(--accent-amber);
+        }
+
+        /* 하단 고정 원탭 점수 키패드 (바텀 시트) */
+        .keypad-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 900;
+        }
+
+        .keypad-backdrop.open {
+            display: block;
+        }
+
+        .bottom-keypad {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 950;
+            background: #161f30;
+            border-top: 1px solid #4b5563;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            padding: 12px 12px 18px;
+            transform: translateY(105%);
+            transition: transform 0.18s ease;
+            box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.7);
+        }
+
+        .bottom-keypad.open {
+            transform: translateY(0);
+        }
+
+        .keypad-inner {
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        .keypad-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+        }
+
+        .key-btn {
+            background: #0f172a;
+            border: 1px solid #374151;
+            border-radius: 9px;
+            padding: 11px 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: #f9fafb;
+            cursor: pointer;
+        }
+
+        .key-btn.ten {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: #10b981;
+            color: #6ee7b7;
+        }
+
+        .key-btn.util {
+            background: #374151;
+            font-size: 12px;
+        }
+
+        /* 복기 메모 영역 */
+        .note-area {
+            width: 100%;
+            min-height: 110px;
+            background: var(--bg-deep);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        /* 저장된 기록 목록 */
+        .history-empty {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 20px 10px;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            background: var(--bg-deep);
+        }
+
+        .history-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .history-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .history-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .toast-bar {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1100;
+            background: #1f2937;
+            color: #ffffff;
+            border: 1px solid #4b5563;
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            display: none;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .toast-bar.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrap">
+        <!-- 상단 타이틀 & 버튼 -->
+        <header class="top-card">
+            <div class="top-title-row">
+                <div>
+                    <h1 class="top-title">10m 공기권총 훈련 일지</h1>
+                    <p class="top-sub">모바일 전용 다크 다이어리 · 6라운드 60발</p>
+                </div>
+                <select id="scoringMode" class="mode-select" onchange="handleModeChange()">
+                    <option value="int" selected>정수 (600)</option>
+                    <option value="decimal">소수점 (654.0)</option>
+                </select>
+            </div>
+            <div class="action-grid">
+                <button type="button" class="btn btn-blue" onclick="fillTestScores()">테스트 값</button>
+                <button type="button" class="btn btn-primary" onclick="saveData()">저장하기</button>
+                <button type="button" class="btn" onclick="resetData()">초기화</button>
+            </div>
+        </header>
+
+        <!-- 실시간 Total Score 요약 바 -->
+        <section class="summary-strip">
+            <div class="stat-cell highlight">
+                <span class="stat-label">Total Score</span>
+                <span class="stat-val"><span id="totalScore">0</span><small id="maxScoreLabel" style="font-size:10px;color:#9ca3af;font-weight:500;">/600</small></span>
+            </div>
+            <div class="stat-cell">
+                <span class="stat-label">발수</span>
+                <span class="stat-val"><span id="inputCount">0</span><small style="font-size:10px;color:#9ca3af;">/60</small></span>
+            </div>
+            <div class="stat-cell">
+                <span class="stat-label">평균</span>
+                <span id="avgScore" class="stat-val">0.00</span>
+            </div>
+            <div class="stat-cell">
+                <span class="stat-label">10점 비율</span>
+                <span class="stat-val emerald"><span id="tenPercent">0</span>%</span>
+            </div>
+        </section>
+
+        <!-- 날짜 및 훈련 기본 정보 -->
+        <section class="section-card">
+            <div class="date-grid">
+                <div class="date-box">
+                    <input type="number" id="monthInput" min="1" max="12" value="12">
+                    <span>월</span>
+                </div>
+                <div class="date-box">
+                    <input type="number" id="dayInput" min="1" max="31" value="9">
+                    <span>일</span>
+                </div>
+                <div class="date-box">
+                    <input type="text" id="weekdayInput" value="수" maxlength="3">
+                    <span>요일</span>
+                </div>
+                <div class="date-box">
+                    <span>날씨</span>
+                    <input type="text" id="weatherInput" class="weather-in" placeholder="맑음">
+                </div>
+            </div>
+
+            <div class="meta-box">
+                <div class="meta-line">
+                    <div class="meta-key">종 목</div>
+                    <div class="meta-val"><input type="text" id="eventInput" value="10m 공기권총"></div>
+                </div>
+                <div class="meta-line">
+                    <div class="meta-key">장 소</div>
+                    <div class="meta-val"><input type="text" id="locationInput" placeholder="사격장 위치 입력"></div>
+                </div>
+                <div class="meta-line">
+                    <div class="meta-key">컨디션</div>
+                    <div class="meta-val"><input type="text" id="conditionInput" placeholder="컨디션은 좀 어떤가요?"></div>
+                </div>
+                <div class="meta-line">
+                    <div class="meta-key">시 간</div>
+                    <div class="meta-val"><input type="text" id="timeInput" placeholder="14:00~15:30"></div>
+                </div>
+                <div class="meta-line">
+                    <div class="meta-key">타이틀</div>
+                    <div class="meta-val"><input type="text" id="goalInput" placeholder="오늘의 훈련 방향은?"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6라운드 표적지 및 점수 기록 -->
+        <section class="section-card">
+            <div class="view-toggle-row">
+                <span class="section-badge">라운드별 표적 · 점수</span>
+                <button type="button" id="viewToggleBtn" class="toggle-pill" onclick="toggleShowAllRounds()">전체 라운드 펼치기</button>
+            </div>
+
+            <div id="roundTabs" class="round-tabs"></div>
+            <div id="roundsStack" class="rounds-stack"></div>
+        </section>
+
+        <!-- 훈련 세부 내용 -->
+        <section class="section-card">
+            <div class="section-head">
+                <span class="section-badge gray">훈련 세부 내용</span>
+                <span class="section-hint">자세 · 호흡 · 격발 감각</span>
+            </div>
+            <textarea id="detailNote" class="note-area" placeholder="훈련 내용, 코칭 내용, 자세 평가 등을 기록하세요."></textarea>
+        </section>
+
+        <!-- 다음 훈련 대비사항 -->
+        <section class="section-card">
+            <div class="section-head">
+                <span class="section-badge gray">다음 훈련 대비사항</span>
+                <span class="section-hint">보완 사항 · 장비 점검</span>
+            </div>
+            <textarea id="nextNote" class="note-area" style="min-height: 92px;" placeholder="기억해야 할 사항, 보완 사항 등을 기록하세요."></textarea>
+        </section>
+
+        <!-- 저장된 훈련 일지 목록 -->
+        <section class="section-card">
+            <div class="section-head">
+                <span class="section-badge gray">저장된 훈련 기록</span>
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" class="toggle-pill" onclick="exportBackup()">JSON 백업</button>
+                    <button type="button" class="toggle-pill" onclick="triggerImport()">불러오기</button>
+                    <input type="file" id="backupFileInput" accept="application/json,.json" style="display:none;" onchange="importBackup(event)">
+                </div>
+            </div>
+            <div id="historyList" class="history-empty">저장된 훈련 기록이 아직 없습니다.</div>
+        </section>
+    </div>
+
+    <!-- 모바일 원탭 점수 키패드 (바텀 시트) -->
+    <div id="keypadBackdrop" class="keypad-backdrop" onclick="closeKeypad()"></div>
+    <div id="bottomKeypad" class="bottom-keypad" onclick="event.stopPropagation()">
+        <div class="keypad-inner">
+            <div class="keypad-header">
+                <span id="keypadTitle" style="color: #fda4af;">Round 1 · 1발 점수 선택</span>
+                <button type="button" class="toggle-pill" onclick="closeKeypad()">닫기</button>
+            </div>
+            <div class="keypad-grid">
+                <button type="button" class="key-btn ten" onclick="inputKeyScore(10)">10</button>
+                <button type="button" class="key-btn" onclick="inputKeyScore(9)">9</button>
+                <button type="button" class="key-btn" onclick="inputKeyScore(8)">8</button>
+                <button type="button" class="key-btn" onclick="inputKeyScore(7)">7</button>
+                <button type="button" class="key-btn" onclick="inputKeyScore(6)">6</button>
+                <button type="button" class="key-btn" onclick="inputKeyScore(5)">5</button>
+                <button type="button" class="key-btn" onclick="inputKeyScore(4)">4</button>
+                <button type="button" class="key-btn" onclick="inputKeyScore(3)">3</button>
+                <button type="button" class="key-btn" onclick="inputKeyScore(2)">2</button>
+                <button type="button" class="key-btn" onclick="inputKeyScore(1)">1</button>
+                <button type="button" class="key-btn" onclick="inputKeyScore(0)">0</button>
+                <button type="button" class="key-btn util" onclick="inputKeyScore(null)">지움</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastBar" class="toast-bar"></div>
+
+    <script>
+        const rounds = 6;
+        const shotsPerRound = 10;
+        const STORAGE_KEY = 'shootingDiaryMobileEdition_v1';
+
+        let scoreData = Array.from({ length: rounds }, () => Array(shotsPerRound).fill(null));
+        let shotCoords = Array.from({ length: rounds }, () => Array(shotsPerRound).fill(null));
+        let activeRound = 0;
+        let showAllRounds = false;
+        let editingSlot = null;
+
+        function showToast(msg) {
+            const bar = document.getElementById('toastBar');
+            bar.textContent = msg;
+            bar.classList.add('show');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => bar.classList.remove('show'), 2200);
+        }
+
+        function getMode() {
+            return document.getElementById('scoringMode').value;
+        }
+
+        function handleModeChange() {
+            document.getElementById('maxScoreLabel').textContent = getMode() === 'decimal' ? '/654.0' : '/600';
+            closeKeypad();
+            renderAll();
+        }
+
+        function buildTargetSvg(r) {
+            return `
+                <svg viewBox="0 0 100 100" class="target-svg" onclick="handleTargetTap(event, ${r})">
+                    <circle cx="50" cy="50" r="47" fill="#1f2937" stroke="#6b7280" stroke-width="1"/>
+                    <circle cx="50" cy="50" r="41" fill="none" stroke="#4b5563" stroke-width="0.6"/>
+                    <circle cx="50" cy="50" r="35" fill="#111827" stroke="#9ca3af" stroke-width="0.9"/>
+                    <circle cx="50" cy="50" r="28" fill="none" stroke="#4b5563" stroke-width="0.6"/>
+                    <circle cx="50" cy="50" r="21" fill="none" stroke="#6b7280" stroke-width="0.7"/>
+                    <circle cx="50" cy="50" r="14" fill="none" stroke="#9ca3af" stroke-width="0.8"/>
+                    <circle cx="50" cy="50" r="7" fill="none" stroke="#d1d5db" stroke-width="0.8"/>
+                    <circle cx="50" cy="50" r="2.2" fill="none" stroke="#f3f4f6" stroke-width="0.7"/>
+                    <text x="18" y="51.8" font-size="5" fill="#d1d5db" text-anchor="middle">7</text>
+                    <text x="25" y="51.8" font-size="5" fill="#d1d5db" text-anchor="middle">8</text>
+                    <text x="75" y="51.8" font-size="5" fill="#d1d5db" text-anchor="middle">8</text>
+                    <text x="82" y="51.8" font-size="5" fill="#d1d5db" text-anchor="middle">7</text>
+                    <g id="dots-${r}"></g>
+                </svg>
+            `;
+        }
+
+        function initUI() {
+            const tabs = document.getElementById('roundTabs');
+            const stack = document.getElementById('roundsStack');
+            tabs.innerHTML = '';
+            stack.innerHTML = '';
+
+            for (let r = 0; r < rounds; r++) {
+                const tab = document.createElement('button');
+                tab.type = 'button';
+                tab.id = `rtab-${r}`;
+                tab.className = 'round-tab' + (r === activeRound ? ' active' : '');
+                tab.onclick = () => selectRound(r);
+                tab.innerHTML = `
+                    <span class="rt-name">R${r + 1}</span>
+                    <span id="rtab-score-${r}" class="rt-score">0</span>
+                `;
+                tabs.appendChild(tab);
+
+                let cellsHtml = '';
+                for (let s = 0; s < shotsPerRound; s++) {
+                    cellsHtml += `
+                        <div id="cell-${r}-${s}" class="shot-btn-cell" onclick="openShotEditor(${r}, ${s})">
+                            <span class="s-idx">${s + 1}발</span>
+                            <span id="shot-${r}-${s}" class="s-val">-</span>
+                        </div>
+                    `;
+                }
+
+                const card = document.createElement('div');
+                card.id = `rcard-${r}`;
+                card.className = 'round-card';
+                card.innerHTML = `
+                    <div class="round-card-head">
+                        <span class="round-card-title">Round ${r + 1}</span>
+                        <div class="round-card-sum">Score <strong id="round-sum-${r}">0</strong></div>
+                    </div>
+                    <div class="round-card-body">
+                        <div class="target-wrap">
+                            ${buildTargetSvg(r)}
+                            <span class="target-tip">표적지를 터치하면 순서대로 탄착과 점수가 기록됩니다</span>
+                        </div>
+                        <div class="shots-grid-mobile">${cellsHtml}</div>
+                    </div>
+                `;
+                stack.appendChild(card);
+            }
+            syncRoundVisibility();
+        }
+
+        function selectRound(r) {
+            activeRound = r;
+            syncRoundVisibility();
+        }
+
+        function toggleShowAllRounds() {
+            showAllRounds = !showAllRounds;
+            document.getElementById('viewToggleBtn').textContent = showAllRounds ? '선택 라운드만 보기' : '전체 라운드 펼치기';
+            syncRoundVisibility();
+        }
+
+        function syncRoundVisibility() {
+            for (let r = 0; r < rounds; r++) {
+                const tab = document.getElementById(`rtab-${r}`);
+                const card = document.getElementById(`rcard-${r}`);
+                if (tab) tab.classList.toggle('active', r === activeRound);
+                if (card) {
+                    const shouldHide = !showAllRounds && r !== activeRound;
+                    card.classList.toggle('hidden-round', shouldHide);
+                }
+            }
+        }
+
+        function handleTargetTap(event, r) {
+            const svg = event.currentTarget;
+            const rect = svg.getBoundingClientRect();
+            const x = ((event.clientX - rect.left) / rect.width) * 100;
+            const y = ((event.clientY - rect.top) / rect.height) * 100;
+
+            let idx = scoreData[r].findIndex(v => v === null || v === undefined);
+            if (idx === -1) idx = shotsPerRound - 1;
+
+            const dist = Math.hypot(x - 50, y - 50);
+            const raw = Math.max(0, Math.min(10.9, 10.9 - (dist / 47) * 10.9));
+            const score = getMode() === 'decimal' ? Math.round(raw * 10) / 10 : Math.min(10, Math.floor(raw));
+
+            scoreData[r][idx] = score;
+            shotCoords[r][idx] = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+            renderAll();
+        }
+
+        function openShotEditor(r, s) {
+            if (getMode() === 'decimal') {
+                const current = scoreData[r][s];
+                const raw = prompt(`Round ${r + 1} · ${s + 1}발 점수 (0.0 ~ 10.9):`, current ?? '');
+                if (raw === null) return;
+                if (raw.trim() === '') {
+                    scoreData[r][s] = null;
+                    shotCoords[r][s] = null;
+                    renderAll();
+                    return;
+                }
+                const parsed = parseFloat(raw);
+                if (Number.isNaN(parsed) || parsed < 0 || parsed > 10.9) {
+                    showToast('0.0 ~ 10.9 사이 숫자를 입력하세요.');
+                    return;
+                }
+                scoreData[r][s] = Math.round(parsed * 10) / 10;
+                if (!shotCoords[r][s]) shotCoords[r][s] = makeCoordFromScore(scoreData[r][s]);
+                renderAll();
+                return;
+            }
+
+            editingSlot = { r, s };
+            highlightActiveCell();
+            document.getElementById('keypadTitle').textContent = `Round ${r + 1} · ${s + 1}발 점수 선택`;
+            document.getElementById('keypadBackdrop').classList.add('open');
+            document.getElementById('bottomKeypad').classList.add('open');
+        }
+
+        function highlightActiveCell() {
+            document.querySelectorAll('.shot-btn-cell.active-cell').forEach(el => el.classList.remove('active-cell'));
+            if (editingSlot) {
+                const target = document.getElementById(`cell-${editingSlot.r}-${editingSlot.s}`);
+                if (target) target.classList.add('active-cell');
+            }
+        }
+
+        function closeKeypad() {
+            editingSlot = null;
+            highlightActiveCell();
+            document.getElementById('keypadBackdrop').classList.remove('open');
+            document.getElementById('bottomKeypad').classList.remove('open');
+        }
+
+        function inputKeyScore(val) {
+            if (!editingSlot) return;
+            const { r, s } = editingSlot;
+            scoreData[r][s] = val;
+            shotCoords[r][s] = val !== null ? (shotCoords[r][s] || makeCoordFromScore(val)) : null;
+            renderAll();
+
+            // 다음 발로 자동 이동 (10발 완료 시 키패드 닫기)
+            if (val !== null && s + 1 < shotsPerRound) {
+                editingSlot = { r, s: s + 1 };
+                highlightActiveCell();
+                document.getElementById('keypadTitle').textContent = `Round ${r + 1} · ${s + 2}발 점수 선택`;
+            } else {
+                closeKeypad();
+            }
+        }
+
+        function makeCoordFromScore(val) {
+            const n = Number(val);
+            const radius = Math.max(0, Math.min(1, (10.5 - n) / 10.5)) * 40;
+            const angle = Math.random() * Math.PI * 2;
+            return {
+                x: Math.round((50 + Math.cos(angle) * radius) * 10) / 10,
+                y: Math.round((50 + Math.sin(angle) * radius) * 10) / 10
+            };
+        }
+
+        function renderAll() {
+            const mode = getMode();
+            let total = 0;
+            let count = 0;
+            let tenCount = 0;
+
+            for (let r = 0; r < rounds; r++) {
+                let rSum = 0;
+                let dots = '';
+
+                for (let s = 0; s < shotsPerRound; s++) {
+                    const cell = document.getElementById(`cell-${r}-${s}`);
+                    const valEl = document.getElementById(`shot-${r}-${s}`);
+                    const v = scoreData[r][s];
+
+                    cell.classList.remove('val-10', 'val-high', 'val-mid');
+
+                    if (v === null || v === undefined || Number.isNaN(Number(v))) {
+                        valEl.textContent = '-';
+                    } else {
+                        const num = Number(v);
+                        rSum += num;
+                        count++;
+                        if (num >= 10) tenCount++;
+
+                        valEl.textContent = mode === 'decimal' ? num.toFixed(1) : String(Math.round(num));
+                        if (num >= 10) cell.classList.add('val-10');
+                        else if (num >= 8) cell.classList.add('val-high');
+                        else cell.classList.add('val-mid');
+
+                        const c = shotCoords[r][s];
+                        if (c) {
+                            const color = num >= 10 ? '#34d399' : num >= 8 ? '#60a5fa' : '#fbbf24';
+                            dots += `<circle cx="${c.x}" cy="${c.y}" r="2.2" fill="${color}" stroke="#090d16" stroke-width="0.6"/>`;
+                        }
+                    }
+                }
+
+                const dotLayer = document.getElementById(`dots-${r}`);
+                if (dotLayer) dotLayer.innerHTML = dots;
+
+                const rText = mode === 'decimal' ? rSum.toFixed(1) : String(Math.round(rSum));
+                document.getElementById(`round-sum-${r}`).textContent = rText;
+                document.getElementById(`rtab-score-${r}`).textContent = rText;
+                total += rSum;
+            }
+
+            document.getElementById('totalScore').textContent = mode === 'decimal' ? total.toFixed(1) : String(Math.round(total));
+            document.getElementById('inputCount').textContent = count;
+            document.getElementById('avgScore').textContent = count > 0 ? (total / count).toFixed(2) : '0.00';
+            document.getElementById('tenPercent').textContent = count > 0 ? Math.round((tenCount / count) * 100) : '0';
+        }
+
+        function fillTestScores() {
+            const mode = getMode();
+            scoreData = Array.from({ length: rounds }, () =>
+                Array.from({ length: shotsPerRound }, () =>
+                    mode === 'decimal' ? Math.round((8.4 + Math.random() * 2.5) * 10) / 10 : Math.floor(Math.random() * 4) + 7
+                )
+            );
+            shotCoords = scoreData.map(row => row.map(v => makeCoordFromScore(v)));
+            renderAll();
+            showToast('테스트 점수가 입력되었습니다.');
+        }
+
+        function saveData() {
+            const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const record = {
+                id: Date.now(),
+                month: document.getElementById('monthInput').value,
+                day: document.getElementById('dayInput').value,
+                weekday: document.getElementById('weekdayInput').value,
+                weather: document.getElementById('weatherInput').value.trim(),
+                event: document.getElementById('eventInput').value.trim(),
+                location: document.getElementById('locationInput').value.trim(),
+                condition: document.getElementById('conditionInput').value.trim(),
+                time: document.getElementById('timeInput').value.trim(),
+                goal: document.getElementById('goalInput').value.trim(),
+                detailNote: document.getElementById('detailNote').value.trim(),
+                nextNote: document.getElementById('nextNote').value.trim(),
+                mode: getMode(),
+                score: document.getElementById('totalScore').textContent,
+                data: scoreData.map(r => [...r]),
+                coords: shotCoords.map(r => r.map(c => (c ? { ...c } : null)))
+            };
+            history.unshift(record);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+            renderHistory();
+            showToast('훈련 일지가 저장되었습니다.');
+        }
+
+        function loadRecord(id) {
+            const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const item = history.find(h => h.id === id);
+            if (!item) return;
+
+            document.getElementById('monthInput').value = item.month || '';
+            document.getElementById('dayInput').value = item.day || '';
+            document.getElementById('weekdayInput').value = item.weekday || '';
+            document.getElementById('weatherInput').value = item.weather || '';
+            document.getElementById('eventInput').value = item.event || '';
+            document.getElementById('locationInput').value = item.location || '';
+            document.getElementById('conditionInput').value = item.condition || '';
+            document.getElementById('timeInput').value = item.time || '';
+            document.getElementById('goalInput').value = item.goal || '';
+            document.getElementById('detailNote').value = item.detailNote || '';
+            document.getElementById('nextNote').value = item.nextNote || '';
+            if (item.mode === 'int' || item.mode === 'decimal') document.getElementById('scoringMode').value = item.mode;
+            if (Array.isArray(item.data) && item.data.length === rounds) {
+                scoreData = item.data.map(r => r.map(v => (v === null || v === undefined ? null : Number(v))));
+            }
+            if (Array.isArray(item.coords) && item.coords.length === rounds) {
+                shotCoords = item.coords.map(r => r.map(c => (c ? { ...c } : null)));
+            } else {
+                shotCoords = scoreData.map(r => r.map(v => (v !== null ? makeCoordFromScore(v) : null)));
+            }
+            handleModeChange();
+            showToast('기록을 불러왔습니다.');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteRecord(id) {
+            const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history.filter(h => h.id !== id)));
+            renderHistory();
+            showToast('삭제되었습니다.');
+        }
+
+        function esc(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const box = document.getElementById('historyList');
+            if (!history.length) {
+                box.className = 'history-empty';
+                box.textContent = '저장된 훈련 기록이 아직 없습니다.';
+                return;
+            }
+            box.className = 'history-stack';
+            box.innerHTML = history.map(h => `
+                <div class="history-item">
+                    <div style="min-width:0;">
+                        <div class="history-title">${esc(h.month)}월 ${esc(h.day)}일 ${h.weekday ? `(${esc(h.weekday)})` : ''} · ${esc(h.score)}점</div>
+                        <div class="history-sub">${esc(h.location || '장소 미입력')}${h.goal ? ` · ${esc(h.goal)}` : ''}</div>
+                    </div>
+                    <div style="display:flex;gap:5px;flex-shrink:0;">
+                        <button type="button" class="toggle-pill" onclick="loadRecord(${h.id})">열기</button>
+                        <button type="button" class="toggle-pill" onclick="deleteRecord(${h.id})">삭제</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportBackup() {
+            const blob = new Blob([JSON.stringify({ history: JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'shooting-diary-mobile-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON 백업을 내려받았습니다.');
+        }
+
+        function triggerImport() {
+            document.getElementById('backupFileInput').click();
+        }
+
+        function importBackup(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (Array.isArray(parsed.history)) {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed.history));
+                        renderHistory();
+                        showToast('백업을 불러왔습니다.');
+                    }
+                } catch {
+                    showToast('올바른 JSON 파일이 아닙니다.');
+                } finally {
+                    e.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetData() {
+            if (!confirm('입력 중인 일지 내용을 초기화할까요?')) return;
+            scoreData = Array.from({ length: rounds }, () => Array(shotsPerRound).fill(null));
+            shotCoords = Array.from({ length: rounds }, () => Array(shotsPerRound).fill(null));
+            ['weatherInput', 'locationInput', 'conditionInput', 'timeInput', 'goalInput', 'detailNote', 'nextNote']
+                .forEach(id => { document.getElementById(id).value = ''; });
+            renderAll();
+            showToast('초기화되었습니다.');
+        }
+
+        initUI();
+        renderAll();
+        renderHistory();
+    </script>
+</body>
+</html>
